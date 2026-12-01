@@ -1,0 +1,67 @@
+{
+  "name": "entrecloud-desk",
+  "productName": "EntreCloud Desk",
+  "version": "0.1.0",
+  "description": "Desktop app for EntreCloud ERPNext instances",
+  "main": "src/main.js",
+  "author": "EntreCloud",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "pack": "electron-builder --win --dir",
+    "dist": "electron-builder --win --publish never",
+    "icons": "electron scripts/make-icons.js",
+    "release": "electron-builder --win --publish always"
+  },
+  "build": {
+    "appId": "com.entrecloud.desk",
+    "productName": "EntreCloud Desk",
+    "files": [
+      "src/**/*",
+      "package.json"
+    ],
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "EntreCloud Desk",
+      "installerIcon": "build/icon.ico",
+      "uninstallerIcon": "build/icon.ico",
+      "installerHeaderIcon": "build/icon.ico",
+      "uninstallDisplayName": "EntreCloud Desk",
+      "artifactName": "EntreCloud-Desk-Setup-${version}.${ext}"
+    },
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "OWNER",
+        "repo": "entrecloud-desk-releases",
+        "releaseType": "release"
+      }
+    ]
+  },
+  "devDependencies": {
+    "electron": "^45.5.0",
+    "electron-builder": "^26.18.0"
+  },
+  "dependencies": {
+    "electron-updater": "^6.8.11"
+  }
+}

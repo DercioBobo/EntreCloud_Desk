@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; script-src 'self'; frame-src blob:; object-src blob:">
+  <title data-i18n="print.title">Print</title>
+  <link rel="stylesheet" href="print.css">
+</head>
+<body>
+  <main class="preview">
+    <p id="status" class="status" data-i18n="print.preparing">Preparing preview…</p>
+    <iframe id="pdf" title="Print preview" hidden></iframe>
+  </main>
+
+  <aside class="panel">
+    <header>
+      <h1 data-i18n="print.title">Print</h1>
+      <p id="sheets" class="muted">&nbsp;</p>
+    </header>
+
+    <div class="fields">
+      <div class="field">
+        <label for="dest" data-i18n="print.destination">Destination</label>
+        <select id="dest"></select>
+      </div>
+
+      <div class="field">
+        <label for="pages" data-i18n="print.pages">Pages</label>
+        <select id="pages">
+          <option value="all" data-i18n="print.all">All</option>
+          <option value="custom" data-i18n="print.custom">Custom</option>
+        </select>
+        <input id="ranges" type="text" data-i18n-placeholder="print.rangesPlaceholder" spellcheck="false" hidden>
+      </div>
+
+      <div class="field printer-only">
+        <label for="copies" data-i18n="print.copies">Copies</label>
+        <input id="copies" type="number" min="1" max="999" value="1">
+      </div>
+
+      <div class="field">
+        <label for="layout" data-i18n="print.layout">Layout</label>
+        <select id="layout">
+          <option value="portrait" data-i18n="print.portrait">Portrait</option>
+          <option value="landscape" data-i18n="print.landscape">Landscape</option>
+        </select>
+      </div>
+
+      <div class="field printer-only">
+        <label for="color" data-i18n="print.color">Color</label>
+        <select id="color">
+          <option value="color" data-i18n="print.colorColor">Color</option>
+          <option value="bw" data-i18n="print.colorBw">Black and white</option>
+        </select>
+      </div>
+
+      <button type="button" id="system" class="link" data-i18n="print.system">Print using system dialog…</button>
+      <p id="error" class="error" role="alert" hidden></p>
+    </div>
+
+    <footer>
+      <button type="button" id="cancel" class="secondary" data-i18n="dlg.cancel">Cancel</button>
+      <button type="button" id="submit" disabled data-i18n="print.print">Print</button>
+    </footer>
+  </aside>
+  <script src="print.js"></script>
+</body>
+</html>

@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; script-src 'self'">
+  <title data-i18n="offline.docTitle">Can't reach server</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main class="card center">
+    <div class="icon" id="icon" aria-hidden="true">⚠</div>
+    <h1 id="title" data-i18n="offline.title">Can't reach your ERPNext server</h1>
+    <p class="muted spaced" id="body" data-i18n="offline.body">Check your internet connection.</p>
+    <p class="muted"><code id="url"></code></p>
+    <p class="muted"><code id="err"></code></p>
+    <div class="actions">
+      <button type="button" id="change" class="secondary" data-i18n="offline.changeInstance">Change instance</button>
+      <button type="button" id="retry" data-i18n="offline.retry">Try again</button>
+    </div>
+  </main>
+  <script src="offline.js"></script>
+</body>
+</html>

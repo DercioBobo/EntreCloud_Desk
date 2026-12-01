@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; script-src 'self'">
+  <title>EntreCloud Desk</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main class="card">
+    <div class="brand">
+      <img class="logo" src="../assets/logo.png" alt="">
+      <div>
+        <h1>EntreCloud Desk</h1>
+        <p class="muted" data-i18n="setup.subtitle">Connect to your ERPNext workspace</p>
+      </div>
+    </div>
+
+    <form id="form" novalidate>
+      <label for="url" data-i18n="setup.label">Instance address</label>
+      <input id="url" type="text" data-i18n-placeholder="setup.placeholder" spellcheck="false" autocomplete="off" autofocus>
+      <p class="hint" data-i18n="setup.hint">The address you use to open ERPNext in your browser.</p>
+      <p id="error" class="error" role="alert" hidden></p>
+      <div class="actions">
+        <button type="button" id="cancel" class="secondary" data-i18n="dlg.cancel" hidden>Cancel</button>
+        <button type="submit" id="connect" data-i18n="setup.connect">Connect</button>
+      </div>
+    </form>
+  </main>
+  <footer class="muted" id="version"></footer>
+  <script src="setup.js"></script>
+</body>
+</html>

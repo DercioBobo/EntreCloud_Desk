@@ -1,0 +1,61 @@
+/* The view is slightly larger than the bar so the shadow has room; the rest is transparent. */
+html, body {
+  margin: 0;
+  height: 100%;
+  background: transparent;
+  overflow: hidden;
+  font: 13px "Segoe UI", system-ui, sans-serif;
+}
+
+.bar {
+  position: absolute;
+  inset: 4px 10px 12px 10px;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 0 6px 0 12px;
+  background: #ffffff;
+  border: 1px solid #d0d4d9;
+  border-radius: 8px;
+  box-shadow: 0 4px 14px rgba(16, 24, 40, 0.16);
+}
+
+input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: none;
+  font: inherit;
+  color: #1f272e;
+  background: transparent;
+}
+
+.count {
+  flex: none;
+  min-width: 40px;
+  text-align: right;
+  color: #6b7680;
+  font-variant-numeric: tabular-nums;
+}
+.count.none { color: #b42318; }
+
+.sep {
+  width: 1px;
+  height: 20px;
+  margin: 0 6px;
+  background: #d9dee3;
+}
+
+button {
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: #3c4043;
+  display: grid;
+  place-items: center;
+}
+button:hover:not(:disabled) { background: #eceef1; }
+button:disabled { color: #b1b5ba; }
