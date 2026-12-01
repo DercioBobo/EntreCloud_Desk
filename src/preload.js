@@ -42,6 +42,11 @@ if (location.protocol === 'file:') {
     navigate: (action) => ipcRenderer.send('tabs:nav', action),
     tabContext: (id) => ipcRenderer.send('tabs:context', id),
 
+    // startup screen
+    splash: {
+      onHide: (cb) => ipcRenderer.on('splash:hide', () => cb()),
+    },
+
     // find bar
     find: {
       query: (text) => ipcRenderer.send('find:query', text),

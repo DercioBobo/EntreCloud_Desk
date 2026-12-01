@@ -7,6 +7,7 @@ const { resolveInstance, InstanceError } = require('./instance');
 const printing = require('./print');
 const i18n = require('./i18n');
 const updater = require('./updater');
+const { provisionedAddress } = require('./provision');
 
 const { t } = i18n;
 
@@ -17,7 +18,17 @@ const SHELL_PAGE = path.join(__dirname, 'renderer', 'shell.html');
 const SETUP_PAGE = path.join(__dirname, 'renderer', 'setup.html');
 const OFFLINE_PAGE = path.join(__dirname, 'renderer', 'offline.html');
 const FIND_PAGE = path.join(__dirname, 'renderer', 'find.html');
+const SPLASH_PAGE = path.join(__dirname, 'renderer', 'splash.html');
+const SPLASH_MIN_MS = 500;    // avoid a flash when the page loads very fast
+const SPLASH_MAX_MS = 15000;  // never block: after this the tab shows its own loading state
+const SPLASH_FADE_MS = 230;   // matches the fade in splash.css
 const APP_ICON = path.join(__dirname, 'assets', 'icon.png');
+
+// Start with Windows. The app is registered with --hidden so it opens minimized at login.
+// The uninstaller removes this entry (build/installer.nsh) using the same name.
+const LOGIN_ITEM = { path: process.execPath, args: ['--hidden'] };
+const LOGIN_ITEM_NAME = 'EntreCloud Desk';
+const startedAtLogin = process.argv.includes('--hidden');
 const FIND_WIDTH = 420;
 const FIND_HEIGHT = 56;
 
@@ -29,6 +40,7 @@ let nextTabId = 1;
 let windowClosing = false;
 const closedTabs = [];   // URLs for Ctrl+Shift+T
 const finder = { view: null, tab: null, text: '', visible: false }; // find-in-page bar
+let splash = null;       // startup screen: { view, shownAt, timer, hiding }
 
 const viewPreferences = () => ({
   preload: PRELOAD,
@@ -91,6 +103,7 @@ function layout() {
   const tabBounds = { x: 0, y: TAB_BAR_HEIGHT, width, height: Math.max(0, height - TAB_BAR_HEIGHT) };
   for (const t of tabs) t.view.setBounds(tabBounds);
   if (setupView) setupView.setBounds({ x: 0, y: 0, width, height });
+  if (splash) splash.view.setBounds({ x: 0, y: 0, width, height });
   if (finder.view) {
     const w = Math.min(FIND_WIDTH, width);
     finder.view.setBounds({ x: Math.max(0, width - w - 24), y: TAB_BAR_HEIGHT, width: w, height: FIND_HEIGHT });
@@ -209,7 +222,11 @@ function createTab(url, { activate = true, webContents = null, opener = null } =
   wc.on('did-start-loading', () => { tab.loading = true; updateShell(); });
   wc.on('did-navigate', () => updateShell());
   wc.on('did-navigate-in-page', () => updateShell()); // ERPNext routes via pushState
-  wc.on('did-stop-loading', () => { tab.loading = false; updateShell(); });
+  wc.on('did-stop-loading', () => {
+    tab.loading = false;
+    updateShell();
+    if (splash && tab === activeTab) hideSplash();
+  });
   wc.on('did-fail-load', (_e, code, description, failedUrl, isMainFrame) => {
     if (!isMainFrame || code === -3 /* ABORTED, e.g. redirects */ || !isInstanceUrl(failedUrl)) return;
     tab.lastFailedUrl = failedUrl;
@@ -218,7 +235,8 @@ function createTab(url, { activate = true, webContents = null, opener = null } =
   wc.on('before-input-event', handleShortcut);
 
   win.contentView.addChildView(view);
-  if (setupView) win.contentView.addChildView(setupView); // keep overlay on top
+  if (setupView) win.contentView.addChildView(setupView); // keep overlays on top
+  if (splash) win.contentView.addChildView(splash.view);
   view.setVisible(false);
   tabs.push(tab);
   layout();
@@ -424,11 +442,47 @@ function hideFind({ keepSelection = false, refocus = true } = {}) {
   if (refocus && activeTab && !activeTab.view.webContents.isDestroyed()) activeTab.view.webContents.focus();
 }
 
+// ---------- startup screen ----------
+
+function showSplash() {
+  const view = new WebContentsView({
+    webPreferences: { preload: PRELOAD, contextIsolation: true, sandbox: true, nodeIntegration: false },
+  });
+  view.setBackgroundColor('#f4f5f7');
+  win.setBackgroundColor('#f4f5f7'); // no grey frame before the splash paints
+  win.contentView.addChildView(view);
+  splash = { view, shownAt: Date.now(), timer: setTimeout(hideSplash, SPLASH_MAX_MS), hiding: false };
+  layout();
+  view.webContents.loadFile(SPLASH_PAGE);
+}
+
+function hideSplash() {
+  if (!splash || splash.hiding) return;
+  const s = splash;
+  s.hiding = true;
+  clearTimeout(s.timer);
+  const remove = () => {
+    if (win && !win.isDestroyed()) {
+      win.contentView.removeChildView(s.view);
+      win.setBackgroundColor('#e8eaed');
+    }
+    if (!s.view.webContents.isDestroyed()) s.view.webContents.close();
+    if (splash === s) splash = null;
+    if (activeTab && !setupView && !activeTab.view.webContents.isDestroyed()) activeTab.view.webContents.focus();
+  };
+  setTimeout(() => {
+    if (s.view.webContents.isDestroyed()) return remove();
+    s.view.webContents.send('splash:hide'); // fade out, then remove
+    setTimeout(remove, SPLASH_FADE_MS);
+  }, Math.max(0, SPLASH_MIN_MS - (Date.now() - s.shownAt)));
+}
+
 // ---------- setup overlay ----------
 
 function showSetup() {
   if (setupView) return setupView.webContents.focus();
   hideFind({ refocus: false });
+  hideSplash();
   setupView = new WebContentsView({ webPreferences: viewPreferences() });
   setupView.setBackgroundColor('#f4f5f7');
   win.contentView.addChildView(setupView);
@@ -501,16 +555,33 @@ function createWindow() {
     webPreferences: { preload: PRELOAD, contextIsolation: true, sandbox: true, nodeIntegration: false },
   });
 
-  if (config.get('maximized')) win.maximize();
-  win.once('ready-to-show', () => win.show());
+  // Started by Windows at login: open minimized to the taskbar, and only restore the saved
+  // maximized state once the user brings the window up.
+  let userHasSeenWindow = !startedAtLogin;
+  if (config.get('maximized') && !startedAtLogin) win.maximize();
+  const reveal = () => (startedAtLogin ? win.minimize() : win.show());
+  win.once('ready-to-show', () => {
+    // With a startup screen, show the window once it has loaded, so the first thing seen is the splash.
+    const sw = splash && splash.view.webContents;
+    if (sw && !sw.isDestroyed() && sw.isLoading()) sw.once('did-finish-load', reveal);
+    else reveal();
+  });
+  if (startedAtLogin) {
+    win.once('restore', () => {
+      userHasSeenWindow = true;
+      if (config.get('maximized')) win.maximize();
+    });
+  }
   win.on('page-title-updated', (e) => e.preventDefault()); // title follows the active tab
   for (const ev of ['resize', 'maximize', 'unmaximize', 'enter-full-screen', 'leave-full-screen']) win.on(ev, layout);
 
   win.on('close', () => {
     windowClosing = true;
     saveSession();
-    config.set('maximized', win.isMaximized());
-    if (!win.isMaximized() && !win.isMinimized()) config.set('bounds', win.getBounds());
+    if (userHasSeenWindow) {
+      config.set('maximized', win.isMaximized());
+      if (!win.isMaximized() && !win.isMinimized()) config.set('bounds', win.getBounds());
+    }
   });
   win.on('closed', () => {
     win = null;
@@ -518,6 +589,8 @@ function createWindow() {
     activeTab = null;
     setupView = null;
     Object.assign(finder, { view: null, tab: null, visible: false });
+    if (splash) clearTimeout(splash.timer);
+    splash = null;
   });
 
   win.on('app-command', (_e, command) => {
@@ -534,8 +607,12 @@ function createWindow() {
   });
   win.loadFile(SHELL_PAGE);
 
-  if (instanceOrigin()) restoreSession();
-  else showSetup();
+  if (instanceOrigin()) {
+    restoreSession();
+    showSplash();
+  } else {
+    showSetup();
+  }
 }
 
 // ---------- security & behaviour for every webContents ----------
@@ -675,7 +752,13 @@ ipcMain.handle('desk:print', (event) => {
 
 ipcMain.handle('desk:get-config', (event) => {
   if (!fromLocalPage(event)) return null;
-  return { instanceUrl: instanceOrigin(), version: app.getVersion() };
+  const instanceUrl = instanceOrigin();
+  return {
+    instanceUrl,
+    version: app.getVersion(),
+    // From a pre-configured installer; only offered while nothing is set up yet.
+    provisioned: instanceUrl ? null : provisionedAddress(),
+  };
 });
 
 ipcMain.handle('desk:connect', async (event, input) => {
@@ -734,6 +817,25 @@ async function signOutAndClear() {
   openTab();
 }
 
+function autoStartEnabled() {
+  if (!app.isPackaged) return false;
+  // Look our entry up by name; also reflects it being disabled in Task Manager > Startup.
+  const settings = app.getLoginItemSettings(LOGIN_ITEM);
+  return (settings.launchItems || []).some((item) => item.name === LOGIN_ITEM_NAME && item.enabled);
+}
+
+function setAutoStart(enabled) {
+  if (!app.isPackaged) return; // never register the development Electron binary
+  app.setLoginItemSettings({ ...LOGIN_ITEM, name: LOGIN_ITEM_NAME, openAtLogin: enabled });
+  config.set('autoStart', enabled);
+  buildMenu();
+}
+
+/** On by default after install; afterwards the user's choice is kept. */
+function initAutoStart() {
+  if (app.isPackaged && config.get('autoStart') === undefined) setAutoStart(true);
+}
+
 async function setLanguage(pref) {
   if (pref === i18n.preference()) return;
   config.set('language', pref);
@@ -772,6 +874,14 @@ function buildMenu() {
         { type: 'separator' },
         { label: t('menu.changeInstance'), click: () => win && showSetup() },
         { label: t('menu.signOut'), click: () => win && signOutAndClear() },
+        { type: 'separator' },
+        {
+          label: t('menu.autoStart'),
+          type: 'checkbox',
+          checked: autoStartEnabled(),
+          enabled: app.isPackaged,
+          click: (item) => setAutoStart(item.checked),
+        },
         { type: 'separator' },
         { role: 'quit', label: t('menu.quit') },
       ],
@@ -862,6 +972,7 @@ if (!app.requestSingleInstanceLock()) {
 
   app.whenReady().then(() => {
     printing.init(PRELOAD);
+    initAutoStart();
     buildMenu();
     createWindow();
     updater.init({ getWindow: () => win });

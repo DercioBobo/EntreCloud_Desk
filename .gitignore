@@ -2,5 +2,6 @@ node_modules/
 dist/
 # IDE settings (personal)
 .idea/
-# local auto-update testing only
+# local testing only
 dev-app-update.yml
+provision.txt

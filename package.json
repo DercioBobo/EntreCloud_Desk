@@ -2,7 +2,7 @@
   "name": "entrecloud-desk",
   "productName": "EntreCloud Desk",
   "version": "0.1.0",
-  "description": "Desktop app for EntreCloud ERPNext instances",
+  "description": "Desktop app for EntreCloud ERP",
   "main": "src/main.js",
   "author": "EntreCloud",
   "private": true,

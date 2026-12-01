@@ -8,12 +8,17 @@ const cancelBtn = document.getElementById('cancel');
 (async () => {
   const cfg = await api.getConfig();
   if (!cfg) return;
+  document.getElementById('version').textContent = 'v' + cfg.version;
   if (cfg.instanceUrl) {
     input.value = cfg.instanceUrl;
     cancelBtn.hidden = false;
     input.select();
+  } else if (cfg.provisioned) {
+    // Pre-configured installer: connect straight away. If it fails, the address stays
+    // filled in with the error, so the user can fix it.
+    input.value = cfg.provisioned;
+    form.requestSubmit();
   }
-  document.getElementById('version').textContent = 'v' + cfg.version;
 })();
 
 function setBusy(busy) {

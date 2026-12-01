@@ -19,6 +19,7 @@ const STRINGS = {
     // menus
     'menu.file': '&File',
     'menu.changeInstance': 'Change instance…',
+    'menu.autoStart': 'Start with Windows',
     'menu.signOut': 'Sign out && clear data…',
     'menu.quit': 'Quit',
     'menu.edit': '&Edit',
@@ -70,10 +71,10 @@ const STRINGS = {
     // errors
     'err.notAllowed': 'Not allowed.',
     'err.generic': 'Something went wrong. Please try again.',
-    'err.enterAddress': 'Please enter your ERPNext address.',
+    'err.enterAddress': 'Please enter your EntreCloud ERP address.',
     'err.invalidAddress': "That doesn't look like a valid web address.",
-    'err.httpStatus': 'The server answered with HTTP {status}. Is this an ERPNext site?',
-    'err.notErpnext': "The server responded, but it doesn't look like an ERPNext site.",
+    'err.httpStatus': 'The server answered with HTTP {status}. Is this an EntreCloud ERP site?',
+    'err.notErpnext': "The server responded, but it doesn't look like an EntreCloud ERP site.",
     'err.timeout': 'The server took too long to respond.',
     'err.unreachable': "Couldn't reach {origin}. Check the address and your internet connection.",
     'err.docClosed': 'The document is no longer open.',
@@ -83,16 +84,16 @@ const STRINGS = {
     'err.printFailed': 'Printing failed.',
 
     // setup page
-    'setup.subtitle': 'Connect to your ERPNext workspace',
+    'setup.subtitle': 'Connect to your EntreCloud ERP workspace',
     'setup.label': 'Instance address',
     'setup.placeholder': 'yourcompany.example.com',
-    'setup.hint': 'The address you use to open ERPNext in your browser.',
+    'setup.hint': 'The address you use to open EntreCloud ERP in your browser.',
     'setup.connect': 'Connect',
     'setup.connecting': 'Connecting…',
 
     // offline / crashed page
     'offline.docTitle': "Can't reach server",
-    'offline.title': "Can't reach your ERPNext server",
+    'offline.title': "Can't reach your EntreCloud ERP server",
     'offline.body': "Check your internet connection. We'll retry automatically when you're back online.",
     'offline.changeInstance': 'Change instance',
     'offline.retry': 'Try again',
@@ -100,6 +101,10 @@ const STRINGS = {
     'crashed.title': 'This page stopped working',
     'crashed.body': 'Something went wrong while showing this page. Reload to continue. Unsaved changes on this page may have been lost.',
     'crashed.reload': 'Reload',
+
+    // startup screen
+    'splash.loading': 'Loading EntreCloud ERP…',
+    'splash.slow': 'Still loading… the connection seems slow.',
 
     // tab bar
     'shell.back': 'Back (Alt+Left)',
@@ -171,6 +176,7 @@ const STRINGS = {
 
     'menu.file': '&Ficheiro',
     'menu.changeInstance': 'Mudar de instância…',
+    'menu.autoStart': 'Iniciar com o Windows',
     'menu.signOut': 'Terminar sessão e limpar dados…',
     'menu.quit': 'Sair',
     'menu.edit': '&Editar',
@@ -219,10 +225,10 @@ const STRINGS = {
 
     'err.notAllowed': 'Não permitido.',
     'err.generic': 'Ocorreu um problema. Tente novamente.',
-    'err.enterAddress': 'Introduza o endereço do seu ERPNext.',
+    'err.enterAddress': 'Introduza o endereço do seu EntreCloud ERP.',
     'err.invalidAddress': 'Isto não parece ser um endereço web válido.',
-    'err.httpStatus': 'O servidor respondeu com HTTP {status}. Este é um site ERPNext?',
-    'err.notErpnext': 'O servidor respondeu, mas não parece ser um site ERPNext.',
+    'err.httpStatus': 'O servidor respondeu com HTTP {status}. Este é um site EntreCloud ERP?',
+    'err.notErpnext': 'O servidor respondeu, mas não parece ser um site EntreCloud ERP.',
     'err.timeout': 'O servidor demorou demasiado a responder.',
     'err.unreachable': 'Não foi possível contactar {origin}. Verifique o endereço e a ligação à Internet.',
     'err.docClosed': 'O documento já não está aberto.',
@@ -231,15 +237,15 @@ const STRINGS = {
     'err.rangeMissing': 'Essas páginas não existem neste documento.',
     'err.printFailed': 'A impressão falhou.',
 
-    'setup.subtitle': 'Ligue-se ao seu espaço de trabalho ERPNext',
+    'setup.subtitle': 'Ligue-se ao seu espaço de trabalho EntreCloud ERP',
     'setup.label': 'Endereço da instância',
     'setup.placeholder': 'suaempresa.exemplo.com',
-    'setup.hint': 'O endereço que usa para abrir o ERPNext no navegador.',
+    'setup.hint': 'O endereço que usa para abrir o EntreCloud ERP no navegador.',
     'setup.connect': 'Ligar',
     'setup.connecting': 'A ligar…',
 
     'offline.docTitle': 'Sem ligação ao servidor',
-    'offline.title': 'Não foi possível contactar o servidor ERPNext',
+    'offline.title': 'Não foi possível contactar o servidor EntreCloud ERP',
     'offline.body': 'Verifique a ligação à Internet. Tentaremos novamente assim que voltar a estar online.',
     'offline.changeInstance': 'Mudar de instância',
     'offline.retry': 'Tentar novamente',
@@ -247,6 +253,9 @@ const STRINGS = {
     'crashed.title': 'Esta página deixou de funcionar',
     'crashed.body': 'Ocorreu um problema ao mostrar esta página. Recarregue para continuar. As alterações não guardadas nesta página podem ter-se perdido.',
     'crashed.reload': 'Recarregar',
+
+    'splash.loading': 'A carregar o EntreCloud ERP…',
+    'splash.slow': 'Ainda a carregar… a ligação parece lenta.',
 
     'shell.back': 'Retroceder (Alt+Seta esquerda)',
     'shell.forward': 'Avançar (Alt+Seta direita)',
