@@ -37,9 +37,7 @@ _Last updated: 2026-12-01 · current version: 0.1.0_
 ## 🔴 Pending — before giving the app to customers
 
 - [ ] **Connect auto-updates to GitHub**
-  - [ ] Create a **public** GitHub repo for installers only (e.g. `entrecloud-desk-releases`).
-        Source code can stay private elsewhere.
-  - [ ] Replace `"owner": "OWNER"` in `package.json` → `build.publish` with the GitHub user/organisation.
+  - [x] Releases go to this public repo (`DercioBobo/EntreCloud_Desk`), set in `package.json` → `build.publish`.
   - [ ] Create a GitHub token (`repo` scope) and set it on the release machine: `setx GH_TOKEN <token>`.
   - [ ] Build the first installer **after** this is filled in — the update address is fixed inside
         each build, so installs from earlier builds won't update themselves.

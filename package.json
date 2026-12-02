@@ -10,8 +10,11 @@
     "start": "electron .",
     "pack": "electron-builder --win --dir",
     "dist": "electron-builder --win --publish never",
+    "release": "electron-builder --win --publish always",
     "icons": "electron scripts/make-icons.js",
-    "release": "electron-builder --win --publish always"
+    "prepack": "node scripts/installer-pt.js",
+    "predist": "node scripts/installer-pt.js",
+    "prerelease": "node scripts/installer-pt.js"
   },
   "build": {
     "appId": "com.entrecloud.desk",
@@ -36,9 +39,13 @@
       "icon": "build/icon.ico"
     },
     "nsis": {
-      "oneClick": false,
+      "oneClick": true,
       "perMachine": false,
-      "allowToChangeInstallationDirectory": true,
+      "runAfterFinish": true,
+      "installerLanguages": [
+        "pt_PT",
+        "en_US"
+      ],
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true,
       "shortcutName": "EntreCloud Desk",
@@ -51,8 +58,8 @@
     "publish": [
       {
         "provider": "github",
-        "owner": "OWNER",
-        "repo": "entrecloud-desk-releases",
+        "owner": "DercioBobo",
+        "repo": "EntreCloud_Desk",
         "releaseType": "release"
       }
     ]

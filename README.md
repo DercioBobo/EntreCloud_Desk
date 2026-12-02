@@ -22,6 +22,8 @@ npm run dist
 ```
 
 Output: `dist\EntreCloud-Desk-Setup-<version>.exe`, the only file customers need.
+It is a one-click installer: no questions, no admin rights (installs for the current Windows user),
+opens the app when done. Texts are in Portuguese, or English on English Windows.
 
 **Pre-configure it per customer** by renaming a copy with their address in square brackets:
 
@@ -47,10 +49,11 @@ background (checked at startup and every 4 hours) and ask the user to restart.
 
 ### One-time setup before the first release
 
-1. Create a **public** GitHub repo for installers only, named `entrecloud-desk-releases`.
-2. In `package.json` → `build.publish`, replace `"OWNER"` with your GitHub user or organisation.
-3. Create a GitHub token with `repo` access and set it on the release machine:
-   `setx GH_TOKEN <token>` (then open a new terminal).
+Updates are published as GitHub Releases of this (public) repo, `DercioBobo/EntreCloud_Desk`
+— already set in `package.json` → `build.publish`.
+
+1. Create a GitHub token with `repo` access (classic) or *Contents: read & write* on this repo
+   (fine-grained) and set it on the release machine: `setx GH_TOKEN <token>` (then open a new terminal).
 
 Do this **before** giving installers to customers. The update address is fixed inside each
 build, so installs made before it is set won't receive updates.
